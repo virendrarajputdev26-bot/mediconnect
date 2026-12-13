@@ -1,0 +1,5 @@
+.git
+ansible
+k8s
+*.pem
+.env

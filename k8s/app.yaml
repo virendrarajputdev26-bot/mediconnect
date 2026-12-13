@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: med
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: med
+  template:
+    metadata:
+      labels:
+        app: med
+    spec:
+      containers:
+        - name: med
+          image: IMAGE_PLACEHOLDER
+          ports:
+            - containerPort: 8080
+          env:
+            - name: APP_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: med-config
+                  key: environment
+          resources:
+            requests:
+              cpu: 100m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: med
+spec:
+  selector:
+    app: med
+  ports:
+    - port: 80
+      targetPort: 8080
